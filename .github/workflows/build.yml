@@ -1,0 +1,39 @@
+name: Build Sunmao IME
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libfcitx5core-dev libfcitx5config-dev \
+            libfcitx5utils-dev libime-dev libimecore-dev libimepinyin-dev
+      - name: Fetch ggml
+        run: git clone --depth 1 https://github.com/ggml-org/ggml.git third_party/ggml
+      - name: Build & Test
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j$(nproc)
+          ctest --test-dir build --output-on-failure
+
+  windows-cross:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MinGW-w64
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++-mingw-w64-x86-64
+      - name: Fetch ggml
+        run: git clone --depth 1 https://github.com/ggml-org/ggml.git third_party/ggml
+      - name: Cross-compile Windows binaries
+        run: |
+          cmake -S windows -B build-win -DCMAKE_TOOLCHAIN_FILE=windows/toolchain-mingw64.cmake -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-win -j$(nproc)

@@ -1,0 +1,34 @@
+榫卯输入法 (Sunmao IME) — Third-Party Notices, Acknowledgments, and Disclaimer
+==============================================================================
+
+1. License
+----------
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0).
+See the LICENSE file for the full license text.
+
+2. Acknowledgments & Credits (致敬与致谢)
+-----------------------------------------
+- nova-ime / nova-model (https://github.com/nova-ime)
+  Inspired by local GPT-2 whole-sentence input architecture, prefix-tree
+  KV-cache scoring design, and 的/地/得 disambiguation rules. Uses the open-source
+  Chinese GPT-2 model weights (`gpt2.gguf`) and syllable-to-character table
+  (`charmap.tsv`) from `nova-ime/nova-model` (GPL-3.0).
+
+- Fcitx5 & LibIME (https://github.com/fcitx/fcitx5, https://github.com/fcitx/libime)
+  Native Linux input method framework and C++ Pinyin/N-gram decoding library (LGPL-2.1+).
+
+- ggml (https://github.com/ggml-org/ggml)
+  Tensor library used for local CPU inference on Linux (x86_64), Windows (x86_64),
+  and Android (arm64-v8a) (MIT).
+
+- English GPT-2 GGUF (https://huggingface.co/QuantFactory/gpt2-GGUF)
+  Quantized OpenAI GPT-2 small model used for local English word completion and typo correction (MIT).
+
+3. Disclaimer (免责声明)
+------------------------
+- 榫卯输入法 (Sunmao IME) is an independent open-source project for Linux, Windows, and Android.
+  It is NOT an official release of, nor affiliated with or endorsed by, any third-party upstream project.
+- All model weights and third-party libraries remain the property of their respective authors
+  and are subject to their respective open-source licenses.
+- This software is provided "AS IS", without warranty of any kind, express or implied.
+  All inference runs 100% locally offline; no user input or learned data is transmitted over any network.
