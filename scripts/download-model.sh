@@ -12,11 +12,15 @@ if [ ! -d "$ROOT/third_party/ggml/.git" ]; then
 fi
 
 cd "$DEST"
-BASE_URL="https://github.com/sunmao-ime/sunmao-model/releases/download/v1"
-echo "Downloading sunmao-model v1 into $DEST ..."
+BASE_URL="https://github.com/nova-ime/nova-model/releases/download/v1"
+echo "Checking Chinese GPT-2 model (nova-model v1) in $DEST ..."
 curl -fL -o SHA256SUMS "$BASE_URL/SHA256SUMS"
-curl -fL -o charmap.tsv "$BASE_URL/charmap.tsv"
-curl -fL -o gpt2.gguf "$BASE_URL/gpt2.gguf"
+
+if [ ! -f charmap.tsv ] || [ ! -f gpt2.gguf ] || ! sha256sum -c SHA256SUMS >/dev/null 2>&1; then
+    echo "Downloading charmap.tsv and gpt2.gguf ..."
+    curl -fL -o charmap.tsv "$BASE_URL/charmap.tsv"
+    curl -fL -o gpt2.gguf "$BASE_URL/gpt2.gguf"
+fi
 
 echo "Verifying SHA256SUMS ..."
 sha256sum -c SHA256SUMS

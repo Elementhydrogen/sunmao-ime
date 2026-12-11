@@ -4,18 +4,19 @@ Windows 版复用与 Linux / Android 完全一致的 `src/core/` 双模型 C++17
 
 ## 依赖准备
 
-1. 下载模型与 `ggml`（在 Git Bash 或 WSL 中执行 `./scripts/download-model.sh`，或将 `gpt2.gguf`、`gpt2-en.gguf`、`charmap.tsv` 放入项目 `models/` 目录）。
-2. Python 依赖：
+1. 需要安装 Git、CMake 与 Visual Studio（包含「使用 C++ 的桌面开发」工具集）以及 Python 3.8+。
+2. 安装 Python 界面依赖：
    ```powershell
    pip install PyQt5
    ```
 
 ## 编译方式
 
-### 方式一：Windows 本地编译（Visual Studio / CMake）
+### 方式一：Windows 本地一键拉取模型并编译（PowerShell）
 ```powershell
 powershell -ExecutionPolicy Bypass -File windows\build-windows.ps1
 ```
+> 该脚本会自动拉取 `third_party/ggml`、`models/gpt2.gguf`、`models/gpt2-en.gguf` 与 `models/charmap.tsv`，并编译出 `sunmao-engine.dll` 与 `sunmao-cli.exe`（无需 WSL/Git Bash）。
 
 ### 方式二：Linux 交叉编译 Windows 二进制
 ```bash

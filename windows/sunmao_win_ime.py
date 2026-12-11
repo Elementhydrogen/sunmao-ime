@@ -156,7 +156,9 @@ def get_caret_screen_pos():
 def load_engine_dll():
     candidates = [
         os.path.join(os.path.dirname(__file__), "sunmao-engine.dll"),
+        os.path.join(ROOT_DIR, "build-win", "Release", "sunmao-engine.dll"),
         os.path.join(ROOT_DIR, "build-win", "sunmao-engine.dll"),
+        os.path.join(ROOT_DIR, "build", "Release", "sunmao-engine.dll"),
         os.path.join(ROOT_DIR, "build", "sunmao-engine.dll"),
     ]
     for p in candidates:

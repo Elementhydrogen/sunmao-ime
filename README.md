@@ -116,9 +116,15 @@ git clone https://github.com/Elementhydrogen/sunmao-ime.git && cd sunmao-ime && 
 ### 1. Linux (Ubuntu / Fcitx5)
 
 ```bash
-sudo apt update && sudo apt install -y build-essential cmake git curl \
+sudo apt update && sudo apt install -y build-essential cmake git curl im-config \
   libfcitx5core-dev libfcitx5config-dev libfcitx5utils-dev \
-  libime-dev libimecore-dev libimepinyin-dev fcitx5 python3-pyqt5
+  libime-dev libimecore-dev libimepinyin-dev \
+  libime-data libime-data-language-model \
+  fcitx5 fcitx5-frontend-gtk3 fcitx5-frontend-gtk2 fcitx5-frontend-qt5 \
+  python3-pyqt5
+
+# 将系统输入法框架切换到 fcitx5（若此前使用 IBus/fcitx4，安装后需注销并重新登录桌面）
+im-config -n fcitx5
 
 ./scripts/download-model.sh
 cmake -B build -DCMAKE_BUILD_TYPE=Release
@@ -127,15 +133,18 @@ ctest --test-dir build --output-on-failure
 ./scripts/install-local.sh
 ```
 
+> 若终端提示找不到 `sunmao-cli` / `sunmao-settings`，请确保 `~/.local/bin` 已加入 `PATH`：
+> `export PATH="$HOME/.local/bin:$PATH"`。安装后启动 `sunmao-ui &` 与 `fcitx5 -r -d`，并在 `fcitx5-configtool` 中添加「榫卯」即可使用。
+
 - 终端交互体验与基准测试：`sunmao-cli` / `sunmao-cli --bench`
 - 打开总控台：`sunmao-settings`
 
 ### 2. Windows (x86_64)
 
-详见 [windows/README.md](windows/README.md)：
+详见 [windows/README.md](windows/README.md)（需提前安装 Git、CMake 与 Visual Studio C++ 生成工具或 MinGW-w64）：
 
 ```powershell
-# 1. 拉取 ggml 与模型后本地编译 (MSVC / CMake)
+# 1. 自动下载 ggml 与双模型权重并编译 sunmao-engine.dll / sunmao-cli.exe
 powershell -ExecutionPolicy Bypass -File windows\build-windows.ps1
 
 # 2. 安装 PyQt5 并启动托盘与多主题动画浮窗输入法
@@ -152,14 +161,18 @@ cmake --build build-win -j$(nproc)
 
 ### 3. Android (`arm64-v8a`)
 
-`android/` 目录包含完整的离线 Android 输入法工程（已将双模型打包进 `assets/models/`，首次启动自动解压到本地私有目录）：
+`android/` 目录包含完整的离线 Android 输入法工程（需提前准备 Android SDK、NDK 与 Gradle 8.7，或使用 Android Studio 打开 `android/`）：
 
 ```bash
+# 1. 下载 ggml 与双模型并复制到 Android assets/models/
 ./scripts/download-model.sh
+mkdir -p android/app/src/main/assets/models
+cp models/gpt2.gguf models/gpt2-en.gguf models/charmap.tsv android/app/src/main/assets/models/
+
+# 2. 编译离线 APK 并安装到已连接的 Android 设备
+(cd android && gradle assembleDebug)
 ./scripts/push-android.sh
 ```
-
-或使用 Android Studio / Gradle 8.7 直接执行 `gradle assembleDebug` 生成 `android/app/build/outputs/apk/debug/app-debug.apk`。
 
 ---
 

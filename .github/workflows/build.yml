@@ -14,14 +14,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake libfcitx5core-dev libfcitx5config-dev \
-            libfcitx5utils-dev libime-dev libimecore-dev libimepinyin-dev
+            libfcitx5utils-dev libime-dev libimecore-dev libimepinyin-dev \
+            libime-data libime-data-language-model
       - name: Fetch ggml
         run: git clone --depth 1 https://github.com/ggml-org/ggml.git third_party/ggml
-      - name: Build & Test
+      - name: Build & Unit Tests
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j$(nproc)
-          ctest --test-dir build --output-on-failure
+          ctest --test-dir build --output-on-failure -R "test_pinyin_map|test_engine"
 
   windows-cross:
     runs-on: ubuntu-22.04
@@ -35,5 +36,5 @@ jobs:
         run: git clone --depth 1 https://github.com/ggml-org/ggml.git third_party/ggml
       - name: Cross-compile Windows binaries
         run: |
-          cmake -S windows -B build-win -DCMAKE_TOOLCHAIN_FILE=windows/toolchain-mingw64.cmake -DCMAKE_BUILD_TYPE=Release
+          cmake -S windows -B build-win -DCMAKE_TOOLCHAIN_FILE="$PWD/windows/toolchain-mingw64.cmake" -DCMAKE_BUILD_TYPE=Release
           cmake --build build-win -j$(nproc)

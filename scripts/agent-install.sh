@@ -9,12 +9,15 @@ echo "=== [1/5] 安装构建与运行依赖 (apt) ==="
 if command -v apt-get >/dev/null 2>&1; then
     sudo apt-get update
     sudo apt-get install -y \
-        build-essential cmake git curl \
+        build-essential cmake git curl im-config \
         libfcitx5core-dev libfcitx5config-dev libfcitx5utils-dev \
         libime-dev libimecore-dev libimepinyin-dev \
-        fcitx5 python3-pyqt5
+        libime-data libime-data-language-model \
+        fcitx5 fcitx5-frontend-gtk3 fcitx5-frontend-gtk2 fcitx5-frontend-qt5 \
+        python3-pyqt5
+    im-config -n fcitx5 || true
 else
-    echo "警告：未检测到 apt-get，请手动安装 cmake、g++、fcitx5 开发包、libime 开发包与 PyQt5。"
+    echo "警告：未检测到 apt-get，请手动安装 cmake、g++、fcitx5 及前端包、libime 开发包与字库数据、PyQt5。"
 fi
 
 echo "=== [2/5] 拉取 ggml 与本地双模型 (中文 + 英文 GPT-2) ==="
@@ -27,48 +30,26 @@ cmake --build build -j"$(nproc)"
 ctest --test-dir build --output-on-failure
 
 echo "=== [4/5] 部署 Fcitx5 插件、动画浮窗与总控台 ==="
-sudo install -Dm755 build/sunmao.so /usr/lib/x86_64-linux-gnu/fcitx5/sunmao.so
-sudo install -Dm644 src/fcitx5/sunmao-addon.conf /usr/share/fcitx5/addon/sunmao.conf
-sudo install -Dm644 src/fcitx5/sunmao.conf /usr/share/fcitx5/inputmethod/sunmao.conf
+chmod +x scripts/install-local.sh
+./scripts/install-local.sh
 
-install -Dm755 build/sunmao-cli "$HOME/.local/bin/sunmao-cli"
-install -Dm755 src/ui/sunmao_ui.py "$HOME/.local/bin/sunmao-ui"
-install -Dm755 src/ui/sunmao_settings.py "$HOME/.local/bin/sunmao-settings"
-
-mkdir -p "$HOME/.local/share/sunmao-ime" "$HOME/.config/sunmao-ime"
-cp -f models/gpt2.gguf models/gpt2-en.gguf models/charmap.tsv "$HOME/.local/share/sunmao-ime/"
-
-mkdir -p "$HOME/.local/share/icons/hicolor/scalable/apps" "$HOME/.local/share/icons/hicolor/512x512/apps"
-cp -f assets/logo.svg "$HOME/.local/share/icons/hicolor/scalable/apps/sunmao.svg"
-cp -f assets/logo.png "$HOME/.local/share/icons/hicolor/512x512/apps/sunmao.png"
-
-mkdir -p "$HOME/.config/autostart" "$HOME/.local/share/applications"
-cat > "$HOME/.config/autostart/sunmao-ui.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=榫卯输入法悬浮窗
-Exec=$HOME/.local/bin/sunmao-ui
-Icon=sunmao
-X-GNOME-Autostart-enabled=true
-EOF
-
-cat > "$HOME/.local/share/applications/sunmao-settings.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=榫卯输入法总控台
-Exec=$HOME/.local/bin/sunmao-settings
-Icon=sunmao
-Categories=Settings;Utility;
-Terminal=false
-EOF
-
-echo "=== [5/5] 配置 Fcitx5 默认输入法并启动服务 ==="
+echo "=== [5/5] 配置 Fcitx5 默认输入法与防重复浮窗并启动服务 ==="
 if [ -n "${DISPLAY:-}" ]; then
     fcitx5-remote -e >/dev/null 2>&1 || true
     sleep 1
 fi
 
 mkdir -p "$HOME/.config/fcitx5"
+if [ ! -f "$HOME/.config/fcitx5/config" ]; then
+    cat > "$HOME/.config/fcitx5/config" <<'EOF'
+[Behavior]
+ShareInputState=All
+
+[Behavior/DisabledAddons]
+0=kimpanel
+EOF
+fi
+
 cat > "$HOME/.config/fcitx5/profile" <<'EOF'
 [Groups/0]
 Name=Default
@@ -95,6 +76,9 @@ if [ -n "${DISPLAY:-}" ]; then
     fcitx5-remote -o >/dev/null 2>&1 || true
 fi
 
+echo ""
 echo "✅ 榫卯输入法 (Sunmao IME) 安装完成！"
 echo "   - 终端交互体验: ~/.local/bin/sunmao-cli"
 echo "   - 打开总控台设置: ~/.local/bin/sunmao-settings"
+echo "   - 提示：若您此前使用 IBus 或 fcitx4，请注销并重新登录桌面使 Fcitx5 环境变量生效。"
+echo "   - 若终端提示找不到 sunmao-cli，请将 ~/.local/bin 加入 PATH：export PATH=\"\$HOME/.local/bin:\$PATH\""
