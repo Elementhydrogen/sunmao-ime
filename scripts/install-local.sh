@@ -9,15 +9,19 @@ if [ ! -f "$BUILD_DIR/sunmao.so" ]; then
     exit 1
 fi
 
+FCITX5_LIBDIR="$(pkg-config --variable=libdir Fcitx5Core 2>/dev/null || pkg-config --variable=libdir fcitx5 2>/dev/null || echo /usr/lib/x86_64-linux-gnu)"
+FCITX5_ADDON_DIR="$FCITX5_LIBDIR/fcitx5"
+FCITX5_DATADIR="$(pkg-config --variable=datadir Fcitx5Core 2>/dev/null || echo /usr/share)/fcitx5"
+
 # 1. Install CLI, floating UI & Control Center into ~/.local/bin
 install -Dm755 "$BUILD_DIR/sunmao-cli" "$HOME/.local/bin/sunmao-cli"
 install -Dm755 "$ROOT/src/ui/sunmao_ui.py" "$HOME/.local/bin/sunmao-ui"
 install -Dm755 "$ROOT/src/ui/sunmao_settings.py" "$HOME/.local/bin/sunmao-settings"
 
-# 2. Install Fcitx5 addon & metadata into system Fcitx5 paths (Ubuntu 22.04 loads addons from /usr/lib/x86_64-linux-gnu/fcitx5/)
-sudo install -Dm755 "$BUILD_DIR/sunmao.so" /usr/lib/x86_64-linux-gnu/fcitx5/sunmao.so
-sudo install -Dm644 "$ROOT/src/fcitx5/sunmao-addon.conf" /usr/share/fcitx5/addon/sunmao.conf
-sudo install -Dm644 "$ROOT/src/fcitx5/sunmao.conf" /usr/share/fcitx5/inputmethod/sunmao.conf
+# 2. Install Fcitx5 addon & metadata into distro's Fcitx5 paths (via pkg-config)
+sudo install -Dm755 "$BUILD_DIR/sunmao.so" "$FCITX5_ADDON_DIR/sunmao.so"
+sudo install -Dm644 "$ROOT/src/fcitx5/sunmao-addon.conf" "$FCITX5_DATADIR/addon/sunmao.conf"
+sudo install -Dm644 "$ROOT/src/fcitx5/sunmao.conf" "$FCITX5_DATADIR/inputmethod/sunmao.conf"
 
 # 3. Install model files into ~/.local/share/sunmao-ime
 mkdir -p "$HOME/.local/share/sunmao-ime" "$HOME/.config/sunmao-ime"
@@ -52,4 +56,4 @@ Categories=Settings;Utility;
 Terminal=false
 EOF
 
-echo "Installed sunmao.so, sunmao-cli, sunmao-ui, sunmao-settings, icons, and models."
+echo "Installed sunmao.so ($FCITX5_ADDON_DIR), sunmao-cli, sunmao-ui, sunmao-settings, icons, and models."

@@ -8,11 +8,11 @@ See the LICENSE file for the full license text.
 
 2. Acknowledgments & Credits (致敬与致谢)
 -----------------------------------------
-- nova-ime / nova-model (https://github.com/nova-ime)
+- nova-ime / nova-model (https://github.com/nova-ime/nova-model)
   Inspired by local GPT-2 whole-sentence input architecture, prefix-tree
   KV-cache scoring design, and 的/地/得 disambiguation rules. Uses the open-source
   Chinese GPT-2 model weights (`gpt2.gguf`) and syllable-to-character table
-  (`charmap.tsv`) from `nova-ime/nova-model` (GPL-3.0).
+  (`charmap.tsv`) from `nova-ime/nova-model` releases/v1 (GPL-3.0).
 
 - Fcitx5 & LibIME (https://github.com/fcitx/fcitx5, https://github.com/fcitx/libime)
   Native Linux input method framework and C++ Pinyin/N-gram decoding library (LGPL-2.1+).

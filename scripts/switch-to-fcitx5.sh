@@ -37,10 +37,12 @@ im-config -n fcitx5 || true
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 "$ROOT/scripts/install-local.sh"
 
-# Ubuntu 22.04 Fcitx5 loads addon .so from /usr/lib/x86_64-linux-gnu/fcitx5/
-sudo install -Dm755 "$ROOT/build/sunmao.so" /usr/lib/x86_64-linux-gnu/fcitx5/sunmao.so
-sudo install -Dm644 "$ROOT/src/fcitx5/sunmao-addon.conf" /usr/share/fcitx5/addon/sunmao.conf
-sudo install -Dm644 "$ROOT/src/fcitx5/sunmao.conf" /usr/share/fcitx5/inputmethod/sunmao.conf
+# Install Fcitx5 addon into distro's Fcitx5 directory via pkg-config
+FCITX5_LIBDIR="$(pkg-config --variable=libdir Fcitx5Core 2>/dev/null || pkg-config --variable=libdir fcitx5 2>/dev/null || echo /usr/lib/x86_64-linux-gnu)"
+FCITX5_DATADIR="$(pkg-config --variable=datadir Fcitx5Core 2>/dev/null || echo /usr/share)/fcitx5"
+sudo install -Dm755 "$ROOT/build/sunmao.so" "$FCITX5_LIBDIR/fcitx5/sunmao.so"
+sudo install -Dm644 "$ROOT/src/fcitx5/sunmao-addon.conf" "$FCITX5_DATADIR/addon/sunmao.conf"
+sudo install -Dm644 "$ROOT/src/fcitx5/sunmao.conf" "$FCITX5_DATADIR/inputmethod/sunmao.conf"
 
 echo ""
 echo "完成！请注销并重新登录桌面（或执行 'fcitx5 -r -d'），"

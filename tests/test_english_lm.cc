@@ -1,7 +1,7 @@
 #include "../src/core/english_lm.h"
 
 #include <algorithm>
-#include <cassert>
+#include "test_check.h"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -16,16 +16,16 @@ static bool contains_word(const std::vector<sunmao::EnglishCandidate>& cands, co
 int main() {
     sunmao::EnglishLM elm;
     bool ok = elm.load(SUNMAO_SOURCE_DIR "/models/gpt2-en.gguf", 4, 256);
-    assert(ok && elm.is_loaded());
+    SUNMAO_CHECK(ok && elm.is_loaded());
 
     // 1. Next-word prediction: "Thank" -> "you"
     elm.set_context("Thank");
     auto nxt1 = elm.predict_next(5);
-    assert(!nxt1.empty());
+    SUNMAO_CHECK(!nxt1.empty());
     std::cout << "Next after 'Thank':";
     for (const auto& c : nxt1) std::cout << " " << c.word;
     std::cout << "\n";
-    assert(contains_word(nxt1, "you"));
+    SUNMAO_CHECK(contains_word(nxt1, "you"));
 
     // 2. Next-word prediction: "How are" -> "you"
     elm.set_context("How are");
@@ -33,7 +33,7 @@ int main() {
     std::cout << "Next after 'How are':";
     for (const auto& c : nxt2) std::cout << " " << c.word;
     std::cout << "\n";
-    assert(contains_word(nxt2, "you"));
+    SUNMAO_CHECK(contains_word(nxt2, "you"));
 
     // 3. Context-aware prefix completion: "machine " + "lear" -> "learning"
     elm.set_context("machine");
@@ -41,7 +41,7 @@ int main() {
     std::cout << "Complete 'machine ' + 'lear':";
     for (const auto& c : comp1) std::cout << " " << c.word;
     std::cout << "\n";
-    assert(contains_word(comp1, "learning"));
+    SUNMAO_CHECK(contains_word(comp1, "learning"));
 
     // 4. Context-aware prefix completion: "artificial " + "intel" -> "intelligence"
     elm.set_context("artificial");
@@ -49,7 +49,7 @@ int main() {
     std::cout << "Complete 'artificial ' + 'intel':";
     for (const auto& c : comp2) std::cout << " " << c.word;
     std::cout << "\n";
-    assert(contains_word(comp2, "intelligence"));
+    SUNMAO_CHECK(contains_word(comp2, "intelligence"));
 
     // 5. Typo correction: "teh" -> "the"
     elm.set_context("in");
@@ -57,7 +57,7 @@ int main() {
     std::cout << "Typo 'in ' + 'teh':";
     for (const auto& c : typo) std::cout << " " << c.word;
     std::cout << "\n";
-    assert(contains_word(typo, "the"));
+    SUNMAO_CHECK(contains_word(typo, "the"));
 
     std::cout << "test_english_lm: ALL PASSED\n";
     return 0;

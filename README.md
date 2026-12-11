@@ -191,7 +191,7 @@ cp models/gpt2.gguf models/gpt2-en.gguf models/charmap.tsv android/app/src/main/
 
 本项目得以实现，离不开以下优秀开源项目与社区贡献者，在此致以诚挚敬意与感谢：
 
-- **[nova-ime / nova-model](https://github.com/nova-ime)**：本项目的局部 GPT-2 整句输入架构思路、前缀树 KV 缓存重排设计以及 `的/地/得` 语义消歧规则受其启发；项目直接复用了 `nova-ime/nova-model` 开源仓库中的中文 GPT-2 模型权重（`gpt2.gguf`）与拼音字表（`charmap.tsv`），依据 **GPL-3.0** 协议开源并完整保留致谢声明。
+- **[nova-ime / nova-model](https://github.com/nova-ime/nova-model)**（[Releases v1](https://github.com/nova-ime/nova-model/releases/tag/v1)）：本项目的局部 GPT-2 整句输入架构思路、前缀树 KV 缓存重排设计以及 `的/地/得` 语义消歧规则受其启发；项目复用了 `nova-ime/nova-model` 开源仓库发布的中文 GPT-2 模型权重（`gpt2.gguf`）与拼音字表（`charmap.tsv`），该上游仓库以 **GPL-3.0** 协议开源。
 - **[Fcitx5](https://github.com/fcitx/fcitx5) & [LibIME](https://github.com/fcitx/libime)**：提供了稳定强大的 Linux 现代输入法框架与基础拼音/N-gram 解码能力（LGPL-2.1+）。
 - **[ggml](https://github.com/ggml-org/ggml)**：提供了轻量级、跨平台的本地 CPU 张量推理引擎（MIT）。
 - **[QuantFactory/gpt2-GGUF](https://huggingface.co/QuantFactory/gpt2-GGUF)**：提供了面向本地量化推理的英文 GPT-2 GGUF 模型权重（MIT）。

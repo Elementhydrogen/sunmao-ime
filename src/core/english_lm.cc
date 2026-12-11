@@ -214,8 +214,8 @@ std::vector<EnglishCandidate> EnglishLM::complete_prefix(const std::string& pref
         }
     }
 
-    // Typo fallback: if no exact prefix matches (or prefix >= 3 chars), check edit-distance 1
-    if (matches.empty() && p_low.size() >= 2) {
+    // Typo fallback: check edit-distance 1 when exact prefix matches are empty or fewer than top_k
+    if ((matches.empty() || matches.size() < top_k) && p_low.size() >= 2) {
         for (const auto& w : pool) {
             if (edit_distance_1_or_2(p_low, w.lower) == 1) {
                 float lp = lm_.log_prob(root, w.tok_id) - 2.0f;

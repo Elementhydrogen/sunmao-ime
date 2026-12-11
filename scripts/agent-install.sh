@@ -9,7 +9,7 @@ echo "=== [1/5] 安装构建与运行依赖 (apt) ==="
 if command -v apt-get >/dev/null 2>&1; then
     sudo apt-get update
     sudo apt-get install -y \
-        build-essential cmake git curl im-config \
+        build-essential cmake git curl pkg-config im-config \
         libfcitx5core-dev libfcitx5config-dev libfcitx5utils-dev \
         libime-dev libimecore-dev libimepinyin-dev \
         libime-data libime-data-language-model \
@@ -17,7 +17,7 @@ if command -v apt-get >/dev/null 2>&1; then
         python3-pyqt5
     im-config -n fcitx5 || true
 else
-    echo "警告：未检测到 apt-get，请手动安装 cmake、g++、fcitx5 及前端包、libime 开发包与字库数据、PyQt5。"
+    echo "警告：未检测到 apt-get，请手动安装 cmake、g++、pkg-config、fcitx5 及前端包、libime 开发包与字库数据、PyQt5。"
 fi
 
 echo "=== [2/5] 拉取 ggml 与本地双模型 (中文 + 英文 GPT-2) ==="
@@ -33,7 +33,7 @@ echo "=== [4/5] 部署 Fcitx5 插件、动画浮窗与总控台 ==="
 chmod +x scripts/install-local.sh
 ./scripts/install-local.sh
 
-echo "=== [5/5] 配置 Fcitx5 默认输入法与防重复浮窗并启动服务 ==="
+echo "=== [5/5] 备份并安全合并 Fcitx5 配置后启动服务 ==="
 if [ -n "${DISPLAY:-}" ]; then
     fcitx5-remote -e >/dev/null 2>&1 || true
     sleep 1
@@ -50,7 +50,38 @@ ShareInputState=All
 EOF
 fi
 
-cat > "$HOME/.config/fcitx5/profile" <<'EOF'
+PROFILE_PATH="$HOME/.config/fcitx5/profile"
+if [ -f "$PROFILE_PATH" ]; then
+    BACKUP_PATH="$PROFILE_PATH.bak.$(date +%Y%m%d%H%M%S)"
+    cp -a "$PROFILE_PATH" "$BACKUP_PATH"
+    echo "已备份原有 Fcitx5 配置到: $BACKUP_PATH"
+    python3 - "$PROFILE_PATH" <<'PY'
+import re, sys
+
+path = sys.argv[1]
+with open(path, "r", encoding="utf-8") as f:
+    text = f.read()
+
+# Check if sunmao is already configured in Groups/0
+if re.search(r"(?m)^Name=sunmao\s*$", text):
+    sys.exit(0)
+
+indices = [int(m.group(1)) for m in re.finditer(r"\[Groups/0/Items/(\d+)\]", text)]
+next_idx = (max(indices) + 1) if indices else 0
+addition = f"\n[Groups/0/Items/{next_idx}]\nName=sunmao\nLayout=\n"
+
+# Insert before [GroupOrder] if present, else append
+m = re.search(r"(?m)^\[GroupOrder\]", text)
+if m:
+    text = text[:m.start()] + addition + "\n" + text[m.start():]
+else:
+    text = text.rstrip() + "\n" + addition
+
+with open(path, "w", encoding="utf-8") as f:
+    f.write(text)
+PY
+else
+    cat > "$PROFILE_PATH" <<'EOF'
 [Groups/0]
 Name=Default
 Default Layout=us
@@ -67,6 +98,7 @@ Layout=
 [GroupOrder]
 0=Default
 EOF
+fi
 
 if [ -n "${DISPLAY:-}" ]; then
     setsid -f "$HOME/.local/bin/sunmao-ui" </dev/null >/tmp/sunmao-ui.log 2>&1
