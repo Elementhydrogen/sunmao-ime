@@ -13,20 +13,21 @@ See the LICENSE file for the full license text.
   KV-cache scoring design, and 的/地/得 disambiguation rules. Uses the open-source
   Chinese GPT-2 model weights (`gpt2.gguf`) and syllable-to-character table
   (`charmap.tsv`) from `nova-ime/nova-model` releases/v1 (GPL-3.0).
+  Note: the upstream also maintains its own official Linux port at
+  https://github.com/nova-ime/nova-linux (GPL-3.0); this project is unaffiliated.
 
 - Fcitx5 & LibIME (https://github.com/fcitx/fcitx5, https://github.com/fcitx/libime)
   Native Linux input method framework and C++ Pinyin/N-gram decoding library (LGPL-2.1+).
 
 - ggml (https://github.com/ggml-org/ggml)
-  Tensor library used for local CPU inference on Linux (x86_64), Windows (x86_64),
-  and Android (arm64-v8a) (MIT).
+  Tensor library used for local CPU inference on Linux (x86_64) (MIT).
 
 - English GPT-2 GGUF (https://huggingface.co/QuantFactory/gpt2-GGUF)
   Quantized OpenAI GPT-2 small model used for local English word completion and typo correction (MIT).
 
 3. Disclaimer (免责声明)
 ------------------------
-- 榫卯输入法 (Sunmao IME) is an independent open-source project for Linux, Windows, and Android.
+- 榫卯输入法 (Sunmao IME) is an independent open-source project for Linux.
   It is NOT an official release of, nor affiliated with or endorsed by, any third-party upstream project.
 - All model weights and third-party libraries remain the property of their respective authors
   and are subject to their respective open-source licenses.

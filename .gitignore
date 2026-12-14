@@ -14,14 +14,7 @@ __pycache__/
 models/*.gguf
 models/charmap.tsv
 models/SHA256SUMS
-android/app/src/main/assets/models/
 third_party/ggml/
-
-# Android Gradle & NDK build caches
-android/.gradle/
-android/app/.cxx/
-android/app/build/
-android/local.properties
 
 # Editor / OS
 .vscode/
