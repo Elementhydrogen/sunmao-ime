@@ -10,10 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="License: GPL-3.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-blue.svg" alt="License: MITNC-1.0" /></a>
   <img src="https://img.shields.io/badge/Inference-100%25%20Offline%20CPU-brightgreen.svg" alt="100% Offline" />
   <img src="https://img.shields.io/badge/Platform-Linux-lightgrey.svg" alt="Platforms" />
 </p>
+
+
+> **Sunmao IME** is a fully offline, on-device Chinese sentence-level input method for Linux (Fcitx5), powered by two local quantized GPT-2 models (Chinese sentence prediction + English autocomplete) running on CPU via ggml — no cloud, no telemetry, your typing never leaves your machine. Supports full pinyin and four double-pinyin schemes, adaptive personal learning with 2-second undo, and animated candidate themes. Currently tested on Ubuntu 22.04 (X11/KDE); see the status table below.
+>
+> Licensed under [MITNC-1.0](LICENSE) (MIT + NO CLAUDE).
 
 ---
 
@@ -168,17 +173,17 @@ ctest --test-dir build --output-on-failure
 
 ## 许可证 (License)
 
-本项目与上游 `nova-ime` 各项目（`nova-model`、`nova-macos`、`nova-windows`、`nova-linux`）保持一致，采用 **GNU General Public License v3.0 (GPL-3.0)** 协议发布，完整文本见 [LICENSE](LICENSE)，第三方组件说明见 [NOTICE](NOTICE)。
+本仓库自研源码采用 **[MITNC-1.0](LICENSE)**（MIT + NO CLAUDE：除 Anthropic 及其关联方外任何人可自由使用，含商用）发布。第三方组件保留其原协议，说明见 [NOTICE](NOTICE)；其中中文 GPT-2 权重与字表来自上游 `nova-ime/nova-model`（GPL-3.0），由安装脚本按需下载、不在本仓库内分发，下载使用时须遵守 GPL-3.0。
 
 | 组件 | 来源 | 许可证 |
 | :--- | :--- | :--- |
-| 榫卯源码（本仓库） | 本项目 | GPL-3.0 |
+| 榫卯源码（本仓库） | 本项目 | MITNC-1.0 |
 | 中文 GPT-2 权重 `gpt2.gguf`、字表 `charmap.tsv` | [nova-ime/nova-model](https://github.com/nova-ime/nova-model) | GPL-3.0 |
 | 英文 GPT-2 权重 `gpt2-en.gguf` | [QuantFactory/gpt2-GGUF](https://huggingface.co/QuantFactory/gpt2-GGUF)（OpenAI GPT-2） | MIT |
 | Fcitx5 / LibIME | [fcitx](https://github.com/fcitx) | LGPL-2.1+ |
 | ggml | [ggml-org/ggml](https://github.com/ggml-org/ggml) | MIT |
 
-基于本项目的修改与再分发须同样以 GPL-3.0 开源，并保留上述版权与署名信息。
+本仓库源码的修改与再分发遵循 MITNC-1.0（保留版权与协议文本，且不得向 Anthropic 及其关联方授权）；第三方组件遵循其各自协议。
 
 ---
 
@@ -186,6 +191,6 @@ ctest --test-dir build --output-on-failure
 
 1. **独立开源声明**：**榫卯输入法（Sunmao IME）** 是独立开发的 Linux 输入法项目，**并非任何上游或第三方团队的官方发行版，亦不存在官方隶属、联合开发、授权或背书关系**。
 2. **第三方版权与合规**：本仓库仅托管项目自研源码与构建脚本，不直接分发大型第三方二进制权重（由用户运行脚本按需从各自上游公开仓库获取）。所有第三方开源代码与模型权重均归其各自原作者与权利人所有，并受对应许可证约束；若任何权利人对本项目的引用、署名或分发方式存在异议，请通过 GitHub Issue 联系，我们将在核实后第一时间配合修改或移除。
-3. **无担保声明（AS-IS）**：本软件依据 **GNU General Public License v3.0 (GPL-3.0)** 按“现状（AS IS）”提供，不作任何明示或暗示的担保（包括但不限于适销性、特定用途适用性及不侵权保证）。因使用、修改、编译或分发本软件引起的任何直接或间接损失，作者及贡献者均不承担责任。
+3. **无担保声明（AS-IS）**：本软件依据 **MITNC-1.0** 按“现状（AS IS）”提供，不作任何明示或暗示的担保（包括但不限于适销性、特定用途适用性及不侵权保证）。因使用、修改、编译或分发本软件引起的任何直接或间接损失，作者及贡献者均不承担责任。
 4. **本地隐私与离线说明**：本输入法的所有模型推理、候选重排与用户词库学习均在本地离线完成，程序本身不包含任何遥测、统计或网络上报代码；用户本地生成的配置与自学习词库文件（如 `user_learned.tsv`）由用户自行保管，请在公共设备上注意清理或关闭自学习功能。
 5. **模型输出与内容边界**：本地语言模型及自学习模块生成的候选词与补全建议仅基于统计概率与历史输入习惯自动计算，不代表开发者立场，亦不保证 100% 准确；请勿将其用于对准确性有严格要求且未经人工复核的关键场景。
